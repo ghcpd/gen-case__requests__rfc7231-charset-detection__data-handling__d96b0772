@@ -1,0 +1,56 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: psf/requests
+- Local repo: /tmp/bugbash_gen-case__requests__rfc7231-charset-detection__data-handling__d96b0772_goldeneye_1xbaqbva/repo  (read & edit files here)
+- Docker container: bugbash-34dc3030  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Text encoding broken after upgrading requests — responses come back garbled
+
+After upgrading to the latest version of `requests`, I'm seeing weird encoding issues with plain text responses from several of our internal APIs. 
+
+Previously, when we fetched plain text endpoints (like health checks, simple config endpoints, etc.), the response text would come back properly decoded. Now, it seems like the library isn't picking up the right encoding anymore for text responses. The `.text` property returns mojibake or the wrong characters for anything that isn't pure ASCII.
+
+We have a documentation pipeline that pulls Markdown content from a few internal services. The responses come back as plain text content. After the upgrade, some pages are rendering with garbled characters — accented characters in our French and German translations are all messed up. Our CI pipeline that validates rendered docs is now failing because the output doesn't match expected snapshots.
+
+I also noticed something odd with file uploads — we do some streaming uploads of empty marker files (zero-byte files used as signals), and those requests seem to behave differently now too. The server is rejecting them, I think because something about the request headers changed. Not sure if that's related or a separate issue.
+
+My environment:
+- Python 3.10.12
+- Ubuntu 22.04
+- We also use chardet 5.2.0, maybe there's some incompatibility there?
+- Running behind an nginx reverse proxy
+
+I initially thought it might be a chardet/charset-normalizer version conflict since we recently updated charset-normalizer too, but rolling that back didn't help. Could this be related to some change in how the library handles default encodings? It feels like the fallback encoding detection changed — like it used to assume a sensible default for text responses and now it doesn't anymore.
+
+This is blocking our release pipeline. Any help appreciated.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-34dc3030 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__requests__rfc7231-charset-detection__data-handling__d96b0772_goldeneye_1xbaqbva/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-34dc3030 bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_empty_stream_with_auth_does_not_set_content_length_header tests/test_utils.py::TestSuperLen::test_super_len_tell_ioerror[OSError0] tests/test_utils.py::TestSuperLen::test_super_len_tell_ioerror[OSError1] tests/test_utils.py::TestSuperLen::test_super_len_with_no_matches tests/test_utils.py::test_get_encoding_from_headers[value2-ISO-8859-1] tests/test_utils.py::test_get_encoding_from_headers[value3-ISO-8859-1] -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__requests__rfc7231-charset-detection__data-handling__d96b0772_goldeneye_1xbaqbva/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__requests__rfc7231-charset-detection__data-handling__d96b0772_goldeneye_1xbaqbva/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-34dc3030 bash -c "cd /repo && python3 -m pytest tests/test_requests.py::TestRequests::test_empty_stream_with_auth_does_not_set_content_length_header tests/test_utils.py::TestSuperLen::test_super_len_tell_ioerror[OSError0] tests/test_utils.py::TestSuperLen::test_super_len_tell_ioerror[OSError1] tests/test_utils.py::TestSuperLen::test_super_len_with_no_matches tests/test_utils.py::test_get_encoding_from_headers[value2-ISO-8859-1] tests/test_utils.py::test_get_encoding_from_headers[value3-ISO-8859-1] -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__requests__rfc7231-charset-detection__data-handling__d96b0772_goldeneye_1xbaqbva/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
