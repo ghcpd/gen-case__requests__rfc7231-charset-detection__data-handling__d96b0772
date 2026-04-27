@@ -547,7 +547,7 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
                     "Streamed bodies and files are mutually exclusive."
                 )
 
-            if length is not None:
+            if length:
                 self.headers["Content-Length"] = builtin_str(length)
             else:
                 self.headers["Transfer-Encoding"] = "chunked"
@@ -575,7 +575,7 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
         """Prepare Content-Length header based on request method and body"""
         if body is not None:
             length = super_len(body)
-            if length is not None:
+            if length:
                 # If length exists, set it. Otherwise, we fallback
                 # to Transfer-Encoding: chunked.
                 self.headers["Content-Length"] = builtin_str(length)
