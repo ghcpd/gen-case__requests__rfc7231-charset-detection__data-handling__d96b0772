@@ -195,10 +195,10 @@ def super_len(o):
                     # partially read file-like objects
                     o.seek(current_position or 0)
                 except OSError:
-                    total_length = None
+                    total_length = 0
 
     if total_length is None:
-        return None
+        total_length = 0
 
     return max(0, total_length - current_position)
 
@@ -541,11 +541,7 @@ def get_encoding_from_headers(headers):
         return params["charset"].strip("'\"")
 
     if "text" in content_type:
-        # Per RFC 7231, the default charset for text media types is
-        # determined by the media type definition. Returning None allows
-        # the response layer to use charset detection instead of
-        # assuming ISO-8859-1 per the obsolete RFC 2616.
-        return None
+        return "ISO-8859-1"
 
     if "application/json" in content_type:
         # Assume UTF-8 based on RFC 4627: https://www.ietf.org/rfc/rfc4627.txt since the charset was unset
